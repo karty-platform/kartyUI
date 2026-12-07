@@ -1,5 +1,6 @@
-import type { PressableProps, StyleProp, TextStyle, ViewStyle } from "react-native";
-import { Pressable, Text, View } from "react-native";
+import { useState } from "react";
+import type { PressableProps, StyleProp, TextInputProps, TextStyle, ViewStyle } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 
 import { icons, type IconName } from "./icons";
@@ -12,10 +13,17 @@ import {
   type ButtonVariant,
   type ButtonShape,
 } from "./button";
+import {
+  inputStyle,
+  type InputPropsBase,
+  type InputSize,
+  type InputVariant,
+} from "./input";
 import type { ThemeMode } from "./theme";
 
 export type { IconName };
 export type { ButtonSize, ButtonColor, ButtonVariant, ButtonShape, ButtonIcon } from "./button";
+export type { InputSize, InputVariant } from "./input";
 
 export type IconProps = {
   /** PascalCase name, as in the app (e.g. "AddCircle", "SocialX"). */
@@ -147,5 +155,109 @@ export function Button({
       )}
       {renderIcon(endIcon, base.iconSize, base.iconColor)}
     </Pressable>
+  );
+}
+
+export type InputProps = InputPropsBase &
+  Omit<TextInputProps, "style" | "placeholderTextColor"> & {
+    /** Light or dark — the package cannot read the app's color scheme. */
+    mode?: ThemeMode;
+    style?: StyleProp<ViewStyle>;
+    textStyle?: StyleProp<TextStyle>;
+    containerStyle?: StyleProp<ViewStyle>;
+  };
+
+/**
+ * The app's input, rendered with React Native's TextInput. Same spec
+ * as the web `<Input>` in `./react` — one input, two thin wrappers.
+ * Pass the current theme `mode`; it defaults to light.
+ */
+export function Input({
+  label,
+  placeholder,
+  size,
+  variant,
+  startIcon,
+  endIcon,
+  error,
+  disabled,
+  multiline,
+  mode = "light",
+  style,
+  textStyle,
+  containerStyle,
+  editable,
+  onFocus,
+  onBlur,
+  ...rest
+}: InputProps) {
+  const [focused, setFocused] = useState(false);
+  const s = inputStyle(mode, { size, variant, disabled, focused, multiline });
+  const b = s.box;
+  return (
+    <View style={[{ gap: 8 }, containerStyle]}>
+      {label != null &&
+        (typeof label === "string" ? (
+          <Text style={{ color: s.label.color, fontSize: s.label.fontSize, lineHeight: s.label.lineHeight }}>
+            {label}
+          </Text>
+        ) : (
+          label
+        ))}
+      <View
+        style={[
+          {
+            flexDirection: "row",
+            alignItems: multiline ? "flex-start" : "center",
+            backgroundColor: b.backgroundColor,
+            borderColor: b.borderColor,
+            borderWidth: b.borderWidth,
+            borderRadius: b.borderRadius,
+            height: b.height,
+            minHeight: b.minHeight,
+            paddingHorizontal: b.paddingHorizontal,
+            paddingVertical: b.paddingVertical,
+            opacity: b.opacity,
+            gap: b.gap,
+          },
+          style,
+        ]}
+      >
+        {renderIcon(startIcon, s.iconSize, s.iconColor)}
+        <TextInput
+          placeholder={placeholder}
+          placeholderTextColor={s.placeholderColor}
+          multiline={multiline}
+          editable={editable ?? !disabled}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
+          style={[
+            {
+              flex: 1,
+              minWidth: 0,
+              padding: 0,
+              color: s.text.color,
+              fontSize: s.text.fontSize,
+              lineHeight: s.text.lineHeight,
+              ...(multiline ? { textAlignVertical: "top" as const } : null),
+            },
+            textStyle,
+          ]}
+          {...rest}
+        />
+        {renderIcon(endIcon, s.iconSize, s.iconColor)}
+      </View>
+      {error ? (
+        <Text style={{ color: s.error.color, fontSize: s.error.fontSize, lineHeight: s.error.lineHeight }}>
+          {error}
+        </Text>
+      ) : null}
+    </View>
   );
 }

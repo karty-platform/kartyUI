@@ -19,11 +19,10 @@ rewrite.
 | `src/theme.ts` | `theme("light" \| "dark")` — the semantic tokens for a mode. |
 | `src/brand.ts` | The default card branding: `APP_DEFAULT_BRAND_COLOR` (`#2B1E17`), `APP_DEFAULT_FOREGROUND` (`#FFFFFF`). |
 | `src/icons.ts` | The icon set (68 icons), generated from `karty-app/src/components/icons`. Each entry is `{ viewBox, attrs, body }`; colors use `currentColor`. |
-| `src/react-native.tsx` | `<Icon name="AddCircle" size={24} color={...} />` for the app. |
-| `src/react.tsx` | `<Icon name="AddCircle" size={24} color={...} />` for the web. |
+| `src/react-native.tsx` | `<Icon ... />`, `<Button ... />` and `<Input ... />` for the app. |
+| `src/react.tsx` | `<Icon ... />`, `<Button ... />` and `<Input ... />` for the web. |
 | `src/button.ts` | The Button spec: `buttonStyle(mode, { variant, size, shape, disabled, pressed })` — one style resolver, both wrappers. |
-| `src/react-native.tsx` | `<Button label="Save" variant="primary" icon="Check" />` for the app. |
-| `src/react.tsx` | `<Button label="Save" variant="primary" icon="Check" />` for the web. |
+| `src/input.ts` | The Input spec: `inputStyle(mode, { variant, size, disabled, focused, multiline })` — one style resolver, both wrappers. |
 
 Icon names are the app's PascalCase names (`AddCircle`, `SocialX`,
 `QrCode`, …) — the same vocabulary as `KartyIconName` in the app, so
@@ -89,6 +88,40 @@ import { Button } from "@karty/ui/react-native";
 import { Button } from "@karty/ui/react";
 <Button label="Share card" color="primary" variant="fill" shape="pill" startIcon="Share" mode="light" />
 <Button label="Add" size="sm" color="success" variant="outline" startIcon="Plus" />
+```
+
+## Input
+
+Like the Button, the app has no shared Input component — the input
+is a pattern repeated inline across screens. `src/input.ts` captures
+it so both platforms render the same input from the same numbers:
+
+| Prop | Values | From the app |
+| --- | --- | --- |
+| `size` | `sm` (48 high, 15/24), `md` (default, 50 min-height, 16/24), `lg` (56 min-height, 16/24) | Group-form modal input; card-form field; extrapolated from Button lg |
+| `variant` | `field` (default), `filled`, `search` | Card-form/branding field (1px default border, card bg, radius 12); modal input (borderless, card bg, radius 12); home search bar (overlay bg, radius 16, always 48 high) |
+| `label` | A string, any node, or nothing | Above the field, info-colored 13/18, gap 8 |
+| `startIcon` / `endIcon` | An icon name, any SVG/element, or null | Search bar's filter/search/clear icons (22px, body color) |
+| `error` | A message, shown under the field in error red 13/18 | Card-form error text |
+| `disabled` | | Opacity 0.5, as in the app's locked inputs |
+| `multiline` | | Text area: min-height 110, top-aligned text |
+
+One addition the app does not have: a focus state. Focused, the
+border turns action-colored (1.5px) on every variant. Both wrappers
+take a `mode` prop (`"light"` default), and the package only sets
+`fontWeight`, so pass `fontFamily` through `style` / `textStyle` if
+you want the app's IBM Plex Sans Arabic face.
+
+```tsx
+// In the app
+import { Input } from "@karty/ui/react-native";
+<Input label="Name" placeholder="Islam Sayed" value={name} onChangeText={setName} mode={colorScheme} />
+<Input variant="search" placeholder="Search contacts..." startIcon="Sliders" endIcon="Search" value={q} onChangeText={setQ} mode={colorScheme} />
+<Input label="Notes" placeholder="Write something..." multiline value={notes} onChangeText={setNotes} mode={colorScheme} />
+
+// On the web
+import { Input } from "@karty/ui/react";
+<Input label="Email" placeholder="you@example.com" error="Enter a valid email address" mode="light" />
 ```
 
 ## Storybook

@@ -21,3 +21,11 @@ export {
   type ButtonStyle,
   type ButtonStyleOptions,
 } from "./button";
+export {
+  inputStyle,
+  type InputPropsBase,
+  type InputSize,
+  type InputVariant,
+  type InputStyle,
+  type InputStyleOptions,
+} from "./input";

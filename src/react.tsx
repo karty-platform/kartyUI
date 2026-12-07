@@ -1,5 +1,9 @@
-import { useState, type ButtonHTMLAttributes, type CSSProperties } from "react";
-
+import {
+  useState,
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type TextareaHTMLAttributes,
+} from "react";
 import { icons, type IconName } from "./icons";
 import {
   buttonStyle,
@@ -10,10 +14,17 @@ import {
   type ButtonVariant,
   type ButtonShape,
 } from "./button";
+import {
+  inputStyle,
+  type InputPropsBase,
+  type InputSize,
+  type InputVariant,
+} from "./input";
 import type { ThemeMode } from "./theme";
 
 export type { IconName };
 export type { ButtonSize, ButtonColor, ButtonVariant, ButtonShape, ButtonIcon } from "./button";
+export type { InputSize, InputVariant } from "./input";
 
 export type IconProps = {
   /** PascalCase name, as in the app (e.g. "AddCircle", "SocialX"). */
@@ -172,5 +183,165 @@ export function Button({
       {label}
       {renderIcon(endIcon, s.iconSize, s.iconColor)}
     </button>
+  );
+}
+
+// The placeholder color comes from a CSS variable, because inline
+// styles cannot target ::placeholder.
+const PLACEHOLDER_STYLE = ".karty-ui-input::placeholder{color:var(--karty-placeholder)}";
+
+export type InputProps = InputPropsBase &
+  Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> & {
+    /** Light or dark — the package cannot read the site's theme. */
+    mode?: ThemeMode;
+    rows?: number;
+    className?: string;
+    style?: CSSProperties;
+    textStyle?: CSSProperties;
+    containerStyle?: CSSProperties;
+  };
+
+/**
+ * The app's input, rendered as a real `<input>` (or `<textarea>` when
+ * `multiline`). Same spec as the React Native `<Input>` in
+ * `./react-native` — one input, two thin wrappers. Pass the current
+ * theme `mode`; it defaults to light.
+ */
+export function Input({
+  label,
+  placeholder,
+  size,
+  variant,
+  startIcon,
+  endIcon,
+  error,
+  disabled,
+  multiline,
+  mode = "light",
+  type = "text",
+  rows = 4,
+  className,
+  style,
+  textStyle,
+  containerStyle,
+  onFocus,
+  onBlur,
+  ...rest
+}: InputProps) {
+  const [focused, setFocused] = useState(false);
+  const s = inputStyle(mode, { size, variant, disabled, focused, multiline });
+  const b = s.box;
+  const fieldStyle: CSSProperties = {
+    display: "flex",
+    flexDirection: "column",
+    gap: 8,
+    ...containerStyle,
+  };
+  const boxStyle: CSSProperties = {
+    display: "flex",
+    alignItems: multiline ? "flex-start" : "center",
+    boxSizing: "border-box",
+    backgroundColor: b.backgroundColor,
+    border: `${b.borderWidth}px solid ${b.borderColor}`,
+    borderRadius: b.borderRadius,
+    height: b.height,
+    minHeight: b.minHeight,
+    paddingLeft: b.paddingHorizontal,
+    paddingRight: b.paddingHorizontal,
+    paddingTop: b.paddingVertical,
+    paddingBottom: b.paddingVertical,
+    opacity: b.opacity,
+    gap: b.gap,
+    ...style,
+  };
+  const textStyleProp: CSSProperties = {
+    flex: 1,
+    minWidth: 0,
+    padding: 0,
+    border: 0,
+    outline: "none",
+    background: "transparent",
+    color: s.text.color,
+    fontSize: s.text.fontSize,
+    lineHeight: `${s.text.lineHeight}px`,
+    fontFamily: "inherit",
+    ...({ "--karty-placeholder": s.placeholderColor } as CSSProperties),
+    ...textStyle,
+  };
+  const field = (
+    <>
+      {multiline ? (
+        <textarea
+          rows={rows}
+          disabled={disabled}
+          placeholder={placeholder}
+          aria-label={typeof label === "string" ? label : undefined}
+          className="karty-ui-input"
+          style={{ ...textStyleProp, resize: "vertical" }}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e as unknown as React.FocusEvent<HTMLInputElement>);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e as unknown as React.FocusEvent<HTMLInputElement>);
+          }}
+          {...(rest as unknown as TextareaHTMLAttributes<HTMLTextAreaElement>)}
+        />
+      ) : (
+        <input
+          type={type}
+          disabled={disabled}
+          placeholder={placeholder}
+          aria-label={typeof label === "string" ? label : undefined}
+          className="karty-ui-input"
+          style={textStyleProp}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
+          {...rest}
+        />
+      )}
+    </>
+  );
+  return (
+    <div className={className} style={fieldStyle}>
+      <style>{PLACEHOLDER_STYLE}</style>
+      {label != null &&
+        (typeof label === "string" ? (
+          <label
+            style={{
+              color: s.label.color,
+              fontSize: s.label.fontSize,
+              lineHeight: `${s.label.lineHeight}px`,
+            }}
+          >
+            {label}
+          </label>
+        ) : (
+          label
+        ))}
+      <div style={boxStyle}>
+        {renderIcon(startIcon, s.iconSize, s.iconColor)}
+        {field}
+        {renderIcon(endIcon, s.iconSize, s.iconColor)}
+      </div>
+      {error ? (
+        <span
+          style={{
+            color: s.error.color,
+            fontSize: s.error.fontSize,
+            lineHeight: `${s.error.lineHeight}px`,
+          }}
+        >
+          {error}
+        </span>
+      ) : null}
+    </div>
   );
 }

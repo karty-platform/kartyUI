@@ -702,6 +702,13 @@ export function PageIndicator({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            // A button is a flex item of the row, and its dot is a flex
+            // item of the button: without this, both shrink to their
+            // min-content (0 — the dot is empty) when the indicator sits
+            // in a shrink-to-fit container, and the dots vanish. Found on
+            // the karty-web choose phone, where the indicator is centred
+            // with a flex wrapper.
+            flexShrink: 0,
           }}
         >
           <span
@@ -710,6 +717,7 @@ export function PageIndicator({
               height: s.dot.height,
               borderRadius: s.dot.borderRadius,
               backgroundColor: index === currentIndex ? s.activeColor : s.inactiveColor,
+              flexShrink: 0,
             }}
           />
         </button>

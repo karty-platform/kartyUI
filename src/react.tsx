@@ -1218,9 +1218,11 @@ export function ContactCard({
           }}
         >
           <div
-            // unicodeBidi: plaintext — see CompanyHandle.
+            // The outer div keeps the layout's direction, so the name aligns
+            // with the row (right in RTL, left in LTR). The inner span picks
+            // the bidi base from the content (see CompanyHandle) — putting
+            // plaintext on the div itself would also flip its alignment.
             style={{
-              unicodeBidi: "plaintext",
               color: s.name.color,
               fontSize: s.name.fontSize,
               lineHeight: `${s.name.lineHeight}px`,
@@ -1230,7 +1232,7 @@ export function ContactCard({
               whiteSpace: "nowrap",
             }}
           >
-            {name}
+            <span style={{ unicodeBidi: "plaintext" }}>{name}</span>
           </div>
           {jobTitle || company ? (
             <div
@@ -1723,9 +1725,10 @@ export function KartyCard({
         }}
       >
         <div
-          // unicodeBidi: plaintext — see CompanyHandle.
+          // The outer div keeps the layout's direction, so the name aligns
+          // with the card (right in RTL, left in LTR). The inner span picks
+          // the bidi base from the content (see CompanyHandle).
           style={{
-            unicodeBidi: "plaintext",
             color: s.name.color,
             fontSize: s.name.fontSize,
             lineHeight: `${s.name.lineHeight}px`,
@@ -1735,7 +1738,7 @@ export function KartyCard({
             whiteSpace: "nowrap",
           }}
         >
-          {name}
+          <span style={{ unicodeBidi: "plaintext" }}>{name}</span>
         </div>
         <div
           style={{
@@ -1799,9 +1802,9 @@ export function KartyCard({
       }}
     >
       <div
-        // unicodeBidi: plaintext — see CompanyHandle.
+        // The outer div keeps the layout's direction (see the name div
+        // above); the inner span picks the bidi base from the content.
         style={{
-          unicodeBidi: "plaintext",
           flex: 1,
           minWidth: 0,
           color: s.bio.color,
@@ -1814,7 +1817,7 @@ export function KartyCard({
           overflow: "hidden",
         }}
       >
-        {notes}
+        <span style={{ unicodeBidi: "plaintext" }}>{notes}</span>
       </div>
       {onQrPress ? (
         <button

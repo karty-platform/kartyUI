@@ -430,6 +430,11 @@ export function CompanyHandle({ company, className, style, textStyle }: CompanyH
     >
       <span style={{ flexShrink: 0, ...textStyle }}>@</span>
       <span
+        // dir="auto": React Native text nodes pick their base direction from
+        // their content; the web inherits it from the ancestor instead, which
+        // misplaces trailing neutrals (e.g. a company name ending in "@")
+        // inside an RTL layout. Auto direction makes the web match the app.
+        dir="auto"
         style={{
           flexShrink: 1,
           minWidth: 0,
@@ -1210,6 +1215,10 @@ export function ContactCard({
           }}
         >
           <div
+            // dir="auto": see CompanyHandle — RN text picks its direction
+            // from its content; without this, a Latin name/job ending in a
+            // neutral like "@" gets misplaced inside an RTL layout.
+            dir="auto"
             style={{
               color: s.name.color,
               fontSize: s.name.fontSize,
@@ -1234,6 +1243,7 @@ export function ContactCard({
             >
               {jobTitle ? (
                 <span
+                  dir="auto"
                   style={{
                     color: s.job.color,
                     fontSize: s.job.fontSize,
@@ -1712,6 +1722,10 @@ export function KartyCard({
         }}
       >
         <div
+          // dir="auto": see CompanyHandle — RN text picks its direction
+          // from its content; without this, a Latin name/job ending in a
+          // neutral like "@" gets misplaced inside an RTL layout.
+          dir="auto"
           style={{
             color: s.name.color,
             fontSize: s.name.fontSize,
@@ -1735,6 +1749,7 @@ export function KartyCard({
         >
           {jobTitle ? (
             <span
+              dir="auto"
               style={{
                 color: s.meta.color,
                 fontSize: s.meta.fontSize,
@@ -1785,6 +1800,8 @@ export function KartyCard({
       }}
     >
       <div
+        // dir="auto": see CompanyHandle.
+        dir="auto"
         style={{
           flex: 1,
           minWidth: 0,

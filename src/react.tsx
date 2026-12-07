@@ -430,12 +430,15 @@ export function CompanyHandle({ company, className, style, textStyle }: CompanyH
     >
       <span style={{ flexShrink: 0, ...textStyle }}>@</span>
       <span
-        // dir="auto": React Native text nodes pick their base direction from
-        // their content; the web inherits it from the ancestor instead, which
-        // misplaces trailing neutrals (e.g. a company name ending in "@")
-        // inside an RTL layout. Auto direction makes the web match the app.
-        dir="auto"
+        // unicodeBidi: plaintext — React Native text nodes pick their base
+        // direction from their content; the web inherits it from the
+        // ancestor instead, which misplaces trailing neutrals (e.g. a
+        // company name ending in "@") inside an RTL layout. Plaintext makes
+        // the web match the app, without changing the element's direction —
+        // so alignment still follows the layout (unlike dir="auto", which
+        // would left-align Latin text inside an RTL row).
         style={{
+          unicodeBidi: "plaintext",
           flexShrink: 1,
           minWidth: 0,
           overflow: "hidden",
@@ -1215,11 +1218,9 @@ export function ContactCard({
           }}
         >
           <div
-            // dir="auto": see CompanyHandle — RN text picks its direction
-            // from its content; without this, a Latin name/job ending in a
-            // neutral like "@" gets misplaced inside an RTL layout.
-            dir="auto"
+            // unicodeBidi: plaintext — see CompanyHandle.
             style={{
+              unicodeBidi: "plaintext",
               color: s.name.color,
               fontSize: s.name.fontSize,
               lineHeight: `${s.name.lineHeight}px`,
@@ -1243,8 +1244,8 @@ export function ContactCard({
             >
               {jobTitle ? (
                 <span
-                  dir="auto"
                   style={{
+                    unicodeBidi: "plaintext",
                     color: s.job.color,
                     fontSize: s.job.fontSize,
                     lineHeight: `${s.job.lineHeight}px`,
@@ -1722,11 +1723,9 @@ export function KartyCard({
         }}
       >
         <div
-          // dir="auto": see CompanyHandle — RN text picks its direction
-          // from its content; without this, a Latin name/job ending in a
-          // neutral like "@" gets misplaced inside an RTL layout.
-          dir="auto"
+          // unicodeBidi: plaintext — see CompanyHandle.
           style={{
+            unicodeBidi: "plaintext",
             color: s.name.color,
             fontSize: s.name.fontSize,
             lineHeight: `${s.name.lineHeight}px`,
@@ -1749,8 +1748,8 @@ export function KartyCard({
         >
           {jobTitle ? (
             <span
-              dir="auto"
               style={{
+                unicodeBidi: "plaintext",
                 color: s.meta.color,
                 fontSize: s.meta.fontSize,
                 lineHeight: `${s.meta.lineHeight}px`,
@@ -1800,9 +1799,9 @@ export function KartyCard({
       }}
     >
       <div
-        // dir="auto": see CompanyHandle.
-        dir="auto"
+        // unicodeBidi: plaintext — see CompanyHandle.
         style={{
+          unicodeBidi: "plaintext",
           flex: 1,
           minWidth: 0,
           color: s.bio.color,

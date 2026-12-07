@@ -1,11 +1,16 @@
 {
   "description": "Shared UI elements for Karty \u2014 design tokens, brand colors and icons",
   "devDependencies": {
+    "@storybook/addon-docs": "^11.0.2",
+    "@storybook/react-vite": "^11.0.2",
     "@types/react": "^19.2.0",
     "react": "19.2.3",
+    "react-dom": "^19.2.3",
     "react-native": "0.85.3",
     "react-native-svg": "15.15.4",
-    "typescript": "~6.0.3"
+    "storybook": "^11.0.2",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.1"
   },
   "exports": {
     ".": {
@@ -40,10 +45,12 @@
     }
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "generate:icons": "python3 scripts/extract-icons.py --app-root ../karty-app --out src/icons.ts",
     "typecheck": "tsc --noEmit",
-    "prepare": "npm run build"
+    "prepare": "npm run build",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "types": "./dist/index.d.ts",
   "version": "0.3.0"

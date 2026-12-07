@@ -91,6 +91,22 @@ import { Button } from "@karty/ui/react";
 <Button label="Add" size="sm" color="success" variant="outline" startIcon="Plus" />
 ```
 
+## Storybook
+
+Visual verification for every element and component:
+
+```bash
+npm run storybook        # dev server on http://localhost:6006
+npm run build-storybook  # static build in storybook-static/
+```
+
+Stories live next to the code (`src/button.stories.tsx`,
+`src/icons.stories.tsx`): a Button playground with controls for size,
+color, variant, shape, icons and label, a matrix of every color ×
+variant and every size, and a grid of all 68 icons. The toolbar's
+Theme switch flips every story between light and dark. Storybook is
+dev-only — it never ships in the built package.
+
 ## Developing
 
 ```bash

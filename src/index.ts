@@ -15,7 +15,9 @@ export {
   type ButtonPropsBase,
   type ButtonVariant,
   type ButtonSize,
+  type ButtonColor,
   type ButtonShape,
+  type ButtonIcon,
   type ButtonStyle,
   type ButtonStyleOptions,
 } from "./button";

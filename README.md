@@ -56,14 +56,18 @@ import { Icon } from "@karty/ui/react";
 
 The app has no shared Button component — the button is a pattern
 repeated inline across screens. `src/button.ts` captures it so both
-platforms render the same button from the same numbers:
+platforms render the same button from the same numbers. Three axes,
+plus icons and label:
 
 | Prop | Values | From the app |
 | --- | --- | --- |
-| `variant` | `primary` (default), `secondary`, `outline`, `danger` | Dialog CTAs (solid action bg, on-action text); permission-modal secondary (filled card bg, focus text); card-form dashed outline; popup danger (error bg) |
-| `size` | `md` (default, 48 high), `lg` (56 min-height) | Dialog row height 48; card-form "add profile" 56 |
+| `size` | `sm` (44 high, 13/18), `md` (default, 48, 14/24), `lg` (56 min-height, 15/22) | Scan permission button / group chip; dialog row; card-form "add profile" / color-picker done |
+| `color` | `primary` (default), `secondary`, `neutral`, `error`, `warning`, `success` | `surface.action` + `onAction`; `surface.info` + `onInfo`; `surface.card` + `focus`; `surface.error` + `onError`; `surface.warning` + `onWarning`; `surface.success` + `onSuccess` — all from the tokens |
+| `variant` | `fill` (default), `outline`, `ghost` | Solid CTA; card-form dashed outline; text-only secondary/cancel |
 | `shape` | `rounded` (default, 12px), `pill` (25px) | Dialog buttons; scan / color-picker CTAs |
-| `icon` | Any icon name | Leading icon, gap 8, same color as the label |
+| `dashed` | Outline only, default `true` | The app's outlines are dashed; pass `dashed={false}` for a solid one |
+| `startIcon` / `endIcon` | An icon name, any SVG/element, or null | Leading icon, gap 8, same color as the label (raw SVGs should use `currentColor`) |
+| `label` | A string, any node, or null | `null` = icon-only button |
 | `disabled` | | Opacity 0.4, as in the app |
 | `fullWidth` | | Stretches to the parent width |
 
@@ -77,12 +81,14 @@ if you want the exact face.
 ```tsx
 // In the app
 import { Button } from "@karty/ui/react-native";
-<Button label="Save" variant="primary" icon="Check" mode={colorScheme} onPress={save} />
-<Button label="Cancel" variant="secondary" mode={colorScheme} onPress={close} />
+<Button label="Save" color="primary" variant="fill" startIcon="Check" mode={colorScheme} onPress={save} />
+<Button label="Cancel" color="neutral" variant="ghost" mode={colorScheme} onPress={close} />
+<Button label="Delete" color="error" variant="outline" dashed={false} mode={colorScheme} onPress={remove} />
 
 // On the web
 import { Button } from "@karty/ui/react";
-<Button label="Share card" variant="primary" shape="pill" icon="Share" mode="light" />
+<Button label="Share card" color="primary" variant="fill" shape="pill" startIcon="Share" mode="light" />
+<Button label="Add" size="sm" color="success" variant="outline" startIcon="Plus" />
 ```
 
 ## Developing
